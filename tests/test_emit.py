@@ -75,7 +75,7 @@ class TestDroppedBodyWarning(unittest.TestCase):
 
 
 class TestReadmeVersionPin(unittest.TestCase):
-    """The Argo CD example pins a chart version, and a stale pin is a broken
+    """The Argo CD examples pin a chart version, and a stale pin is a broken
     copy-paste. semantic-release rewrites it on release; this is the tripwire
     for that sed silently not matching any more."""
 
@@ -85,9 +85,11 @@ class TestReadmeVersionPin(unittest.TestCase):
         version = Path("VERSION").read_text(encoding="utf-8").strip()
         readme = Path("README.md").read_text(encoding="utf-8")
         pins = re.findall(r"(?m)^\s*targetRevision:\s*(\S+)\s*$", readme)
-        self.assertEqual(len(pins), 1, f"expected one pin, found {pins}")
+        # Every Argo CD example pins one (the node-only and the hosted
+        # cluster one today), and the release sed rewrites all of them.
+        self.assertTrue(pins, "expected at least one targetRevision pin")
         self.assertEqual(
-            pins[0], version,
+            set(pins), {version},
             "README targetRevision is stale; semantic-release should have "
             "rewritten it - check the prepareCmd sed in .releaserc.json")
 
